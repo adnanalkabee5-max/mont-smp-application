@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تقديم سيرفر قبائل كرافت</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* ==================== 1. RESET & SYSTEM TYPOGRAPHY (100% OFFLINE/INSTANT) ==================== */
+        :root {
+            --bg-obsidian: #060507;
+            --card-bg: rgba(17, 11, 13, 0.95);
+            --red-main: #dc2626;
+            --red-bright: #ef4444;
+            --red-dark: #7f1d1d;
+            --gold: #fbbf24;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-red: rgba(220, 38, 38, 0.48);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 50% 8%, rgba(220, 38, 38, 0.2), rgba(6, 5, 7, 0.98) 68%),
+                linear-gradient(180deg, #0a0608 0%, #040305 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+        }
+
+        /* Background Embers Canvas */
+        #bg-sparks {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+
+        /* Container (Compact 370px max-width with comfortable side margins) */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 370px;
+            margin: auto;
+        }
+
+        /* 3D Glass Card */
+        .card-3d {
+            background: var(--card-bg);
+            border: 1px solid var(--border-red);
+            border-radius: 16px;
+            box-shadow:
+                0 14px 32px rgba(0, 0, 0, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                0 0 22px rgba(185, 28, 28, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-top-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ef4444, transparent);
+        }
+
+        /* 3D Title */
+        .title-3d {
+            font-size: 20px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow:
+                0 1px 0 #991b1b,
+                0 2px 0 #7f1d1d,
+                0 5px 14px rgba(220, 38, 38, 0.8);
+        }
+
+        /* Buttons */
+        .btn-crimson {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ef4444 0%, #dc2626 42%, #991b1b 82%, #7f1d1d 100%);
+            border: 1.5px solid rgba(254, 202, 202, 0.45);
+            color: #ffffff;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            border-radius: 14px;
+            box-shadow:
+                0 6px 0 #5c1010,
+                0 10px 22px rgba(220, 38, 38, 0.55),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, filter 0.16s ease;
+        }
+        .btn-crimson::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 75%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            transform: skewX(-22deg);
+            animation: btnShimmer 3.2s infinite ease-in-out;
+            pointer-events: none;
+        }
+        @keyframes btnShimmer {
+            0%, 45% { left: -120%; }
+            85%, 100% { left: 160%; }
+        }
+        .btn-crimson:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.015);
+            filter: brightness(1.08);
+            box-shadow:
+                0 8px 0 #5c1010,
+                0 14px 28px rgba(239, 68, 68, 0.78),
+                inset 0 1px 2px rgba(255, 255, 255, 0.6);
+        }
+        .btn-crimson:active:not(:disabled) {
+            transform: translateY(4px) scale(0.985);
+            box-shadow:
+                0 2px 0 #5c1010,
+                0 5px 12px rgba(220, 38, 38, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        }
+        .btn-crimson:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Hero Start Application Button */
+        .btn-start-hero {
+            padding: 14px 20px;
+            font-size: 15.5px;
+            border-radius: 15px;
+            border: 1.5px solid rgba(251, 191, 36, 0.55);
+            box-shadow:
+                0 6px 0 #5c1010,
+                0 12px 28px rgba(220, 38, 38, 0.68),
+                0 0 18px rgba(251, 191, 36, 0.2),
+                inset 0 1px 2px rgba(255, 255, 255, 0.55);
+        }
+        .btn-start-hero .btn-icon-pill {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+        .btn-start-hero:hover .btn-icon-pill {
+            transform: translateX(-3px);
+        }
+
+        /* Spinner for Loading State */
+        .btn-spinner {
+            width: 15px;
+            height: 15px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spinLoader 0.75s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spinLoader {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-dark {
+            background: linear-gradient(145deg, #27272a 0%, #18181b 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e5e7eb;
+            font-weight: 800;
+            border-radius: 12px;
+            box-shadow: 0 3px 0 #09090b, 0 5px 12px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+        .btn-dark:hover {
+            border-color: rgba(239, 68, 68, 0.6);
+            background: linear-gradient(145deg, #3f3f46 0%, #18181b 100%);
+            transform: translateY(-1px);
+        }
+        .btn-dark:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #09090b;
+        }
+        .btn-crimson:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(239, 68, 68, 0.7);
+        }
+        .btn-crimson:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .btn-crimson:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-dark {
+            background: linear-gradient(135deg, #27272a 0%, #18181b 100%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e5e7eb;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .btn-dark:hover {
+            border-color: rgba(239, 68, 68, 0.55);
+            background: linear-gradient(135deg, #3f3f46 0%, #18181b 100%);
+        }
+
+        /* Inputs, Textareas & Selects */
+        .input-3d {
+            width: 100%;
+            background: rgba(8, 8, 10, 0.96);
+            border: 1px solid rgba(220, 38, 38, 0.42);
+            border-radius: 10px;
+            color: #ffffff;
+            padding: 9px 11px;
+            font-size: 13px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-3d:focus {
+            outline: none;
+            border-color: #ef4444;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), 0 0 10px rgba(239, 68, 68, 0.35);
+        }
+        .input-3d[readonly] {
+            opacity: 0.9;
+            cursor: not-allowed;
+        }
+        textarea.input-3d {
+            resize: vertical;
+            min-height: 66px;
+            line-height: 1.5;
+        }
+
+        /* Welcome Screen Specifics */
+        .welcome-box {
+            padding: 24px 18px;
+            text-align: center;
+        }
+        .emblem-badge {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 12px;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #b91c1c, #18181b 65%, #000000);
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 24px rgba(220, 38, 38, 0.55);
+        }
+        .pill-tag {
+            display: inline-block;
+            padding: 3px 11px;
+            margin-bottom: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #fbbf24;
+            background: rgba(127, 29, 29, 0.65);
+            border: 1px solid rgba(220, 38, 38, 0.5);
+            border-radius: 999px;
+        }
+
+        /* Server Name Header Box */
+        .server-header {
+            padding: 9px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .server-header h2 {
+            font-size: 15px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        /* Hero video + Minecraft gallery */
+        .flag-container {
+            width: 100%;
+            height: 205px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(220, 38, 38, 0.65);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75), 0 0 20px rgba(220, 38, 38, 0.18);
+            background: #050507;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .flag-container video { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 42%; }
+
+
+        .scene-photo { margin: 14px 0; overflow: hidden; border-radius: 14px; border: 1px solid rgba(248, 113, 113, .32); box-shadow: 0 8px 22px rgba(0,0,0,.38); background:#09090b; }
+        .scene-photo img { width:100%; height: auto; max-height: 190px; object-fit:cover; display:block; }
+        .scene-photo figcaption { padding:7px 10px; color:#d4d4d8; font-size:10px; text-align:center; }
+        .flag-container video { background:#050507; }
+        .flag-container video::-webkit-media-controls { display:none !important; }
+
+        /* Stepper Progress Bar */
+        .stepper-wrap {
+            margin-bottom: 8px;
+            padding: 0 2px;
+        }
+        .stepper-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .progress-bars {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+        }
+        .prog-seg {
+            height: 5px;
+            border-radius: 999px;
+            background: #27272a;
+            transition: all 0.25s ease;
+        }
+        .prog-seg.active {
+            background: #dc2626;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+        }
+
+        /* Question Card */
+        .question-card {
+            padding: 15px;
+        }
+        .step-pane {
+            display: block;
+        }
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 11px;
+        }
+        .step-num-badge {
+            width: 27px;
+            height: 27px;
+            border-radius: 8px;
+            background: rgba(220, 38, 38, 0.22);
+            border: 1px solid rgba(239, 68, 68, 0.48);
+            color: #f87171;
+            font-weight: 900;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .step-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .step-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #e5e7eb;
+            margin-bottom: 4px;
+        }
+        .hint-text {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Telegram Box in Step 3 */
+        .tg-box {
+            background: rgba(12, 74, 110, 0.25);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 9px;
+        }
+        .tg-box-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .tg-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .tg-mini-label {
+            display: block;
+            font-size: 9px;
+            color: #9ca3af;
+            margin-bottom: 2px;
+        }
+        .tg-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 7px;
+            padding: 6px 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #e0f2fe;
+        }
+
+        /* Religious Warning Box in Step 4 */
+        .warning-note {
+            margin-top: 10px;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, rgba(127, 29, 29, 0.9), rgba(10, 6, 8, 0.97));
+            border: 1px solid rgba(239, 68, 68, 0.8);
+            box-shadow: 0 4px 12px rgba(185, 28, 28, 0.3);
+        }
+        .warning-note h4 {
+            font-size: 11px;
+            font-weight: 900;
+            color: #fbbf24;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .warning-note p {
+            font-size: 10.5px;
+            line-height: 1.55;
+            color: #f3f4f6;
+        }
+
+        /* Source Grid in Step 6 */
+        .source-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .source-btn {
+            position: relative;
+            background: linear-gradient(160deg, rgba(24, 24, 27, 0.96), rgba(12, 10, 12, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 13px;
+            padding: 10px 4px 8px;
+            color: #e5e7eb;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+        .source-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+        .source-btn:active {
+            transform: scale(0.96);
+        }
+        .source-btn.selected {
+            border: 1.5px solid #ef4444;
+            background: linear-gradient(155deg, rgba(185, 28, 28, 0.38), rgba(15, 11, 13, 0.98));
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.48), inset 0 1px 0 rgba(254, 202, 202, 0.25);
+            color: #ffffff;
+        }
+        .app-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            transition: transform 0.2s ease;
+        }
+        .source-btn.selected .app-icon-box {
+            transform: scale(1.07);
+        }
+        .check-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+        }
+        .source-btn.selected .check-badge {
+            display: flex;
+        }
+
+        /* Error Banner */
+        .error-banner {
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: rgba(127, 29, 29, 0.95);
+            border: 1px solid #ef4444;
+            color: #fecaca;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            line-height: 1.45;
+        }
+
+        /* Navigation Footer */
+        .nav-footer {
+            margin-top: 13px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* Review Items */
+        .review-list {
+            max-height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-left: 2px;
+        }
+        .review-item {
+            background: rgba(0, 0, 0, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 9px;
+            padding: 7px 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .edit-mini-btn {
+            background: #27272a;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #e5e7eb;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .edit-mini-btn:hover {
+            background: #b91c1c;
+            border-color: #ef4444;
+            color: #ffffff;
+        }
+
+        /* Step Fade Animation */
+        .step-animate {
+            animation: fadeSlide 0.24s ease-out;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #070608; }
+        ::-webkit-scrollbar-thumb { background: #7f1d1d; border-radius: 999px; }
+    </style>
+</head>
+<body>
+
+    <!-- Background Sparks Canvas -->
+    <canvas id="bg-sparks"></canvas>
+
+    <!-- ==================== 1. WELCOME SCREEN (NO FLAG, NO ADMIN BUTTONS) ==================== -->
+    <main id="welcome-screen" class="app-container">
+        <div class="card-3d welcome-box">
+            <div class="card-top-glow"></div>
+
+            <!-- Inline SVG Crown/Shield Emblem -->
+            <div class="emblem-badge">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(251, 191, 36, 0.18)"/>
+                    <path d="M7 13l2.5-3 2.5 2.5L14.5 10 17 13H7z" fill="#fbbf24"/>
+                </svg>
+            </div>
+
+            <span class="pill-tag">⚔️ البوابة الرسمية للانضمام ⚔️</span>
+
+            <h1 class="title-3d" style="margin-bottom: 8px;">تقديم سيرفر قبائل كرافت</h1>
+
+            <p style="font-size: 12px; color: #d1d5db; line-height: 1.65; margin-bottom: 18px;">
+                أهلاً بك في عالم الحروب والتحالفات. أجب عن الأسئلة الستة بمصداقية لإرسال استمارتك إلى إدارة السيرفر.
+            </p>
+
+            <button type="button" id="start-app-btn" onclick="(function(){var w=document.getElementById('welcome-screen');var m=document.getElementById('main-app');var c=document.getElementById('form-card');var s=document.getElementById('step-1');if(w){w.classList.add('hidden');w.style.display='none';}if(m){m.classList.remove('hidden');m.style.display='block';}if(c){c.classList.remove('hidden');c.style.display='block';}if(s){s.classList.remove('hidden');s.style.display='block';}if(typeof updateStepUI==='function'){try{updateStepUI();}catch(e){console.error(e);}}window.scrollTo(0,0);})()" class="btn-crimson btn-start-hero w-full">
+                <span>⚔️ بدء التقديم الآن</span>
+                <span class="btn-icon-pill">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </span>
+            </button>
+
+            <div style="margin-top: 13px; font-size: 10px; color: #9ca3af; font-weight: 700;">
+                6 خطوات سريعة • مراجعة فورية من المشرفين
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== 2. APPLICATION PORTAL (STEPS 1-6 + REALISTIC IRAQI FLAG) ==================== -->
+    <div id="main-app" class="app-container hidden">
+
+        <!-- Top Box: Server Name ONLY -->
+        <header class="card-3d server-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#fbbf24">
+                <path d="M2 19h20v2H2v-2zm2-3l-2-9 5.5 4L12 4l4.5 7L22 7l-2 9H4z"/>
+            </svg>
+            <h2>سيرفر قبائل كرافت</h2>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#fbbf24">
+                <path d="M2 19h20v2H2v-2zm2-3l-2-9 5.5 4L12 4l4.5 7L22 7l-2 9H4z"/>
+            </svg>
+        </header>
+
+        <!-- Iraqi flag video supplied by the user -->
+        <div class="flag-container">
+            <video autoplay muted loop playsinline webkit-playsinline preload="auto" poster="assets/iraq-flag-poster.jpg">
+                <source src="assets/iraq-flag.mp4" type="video/mp4">
+                متصفحك لا يدعم تشغيل الفيديو.
+            </video>
+        </div>
+
+        <!-- Stepper Progress Bar -->
+        <div id="stepper-container" class="stepper-wrap">
+            <div class="stepper-info">
+                <span style="color: #f87171;">السؤال <span id="current-step-num" style="color: #fff; font-size: 12px;">1</span> من 6</span>
+                <span id="step-label-text" style="color: #9ca3af;">اسمك في ماين كرافت</span>
+            </div>
+            <div class="progress-bars">
+                <div id="prog-1" class="prog-seg active"></div>
+                <div id="prog-2" class="prog-seg"></div>
+                <div id="prog-3" class="prog-seg"></div>
+                <div id="prog-4" class="prog-seg"></div>
+                <div id="prog-5" class="prog-seg"></div>
+                <div id="prog-6" class="prog-seg"></div>
+            </div>
+        </div>
+
+        <!-- ==================== WIZARD STEPS CARD ==================== -->
+        <section id="form-card" class="card-3d question-card">
+            <div class="card-top-glow"></div>
+
+            <!-- STEP 1: Minecraft Username (English Only) -->
+            <div id="step-1" class="step-pane step-animate">
+                <div class="step-header">
+                    <span class="step-num-badge">1</span>
+                    <div>
+                        <h3 class="step-title">اسمك في ماين كرافت؟</h3>
+                        <p class="step-sub">اكتب اسم حسابك داخل اللعبة بدقة (Minecraft IGN)</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label">🎮 اسم ماين كرافت (إنجليزي فقط)</label>
+                    <input type="text" id="mc-username" dir="ltr" maxlength="16" placeholder="Iraqi_King99"
+                        oninput="validateMcInputLive(this)"
+                        class="input-3d" style="text-align: left; font-family: monospace; letter-spacing: 0.5px;" />
+                    <p class="hint-text">
+                        <span style="color: #fbbf24;">ⓘ</span>
+                        يُسمح بالحروف الإنجليزية (A-Z) والأرقام والشرطة (_) فقط.
+                    </p>
+                </div>
+                <figure class="scene-photo"><img src="assets/castle-day.jpg" alt="مشهد قلعة من عالم قبائل كرافت" loading="lazy"><figcaption>عالم قبائل كرافت</figcaption></figure>
+            </div>
+
+            <!-- STEP 2: Age (2 Digits Only: 10-99) -->
+            <div id="step-2" class="step-pane hidden step-animate">
+                <div class="step-header">
+                    <span class="step-num-badge">2</span>
+                    <div>
+                        <h3 class="step-title">عمرك؟</h3>
+                        <p class="step-sub">أدخل عمرك الحقيقي بالأرقام</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label">⏳ العمر (رقمين فقط بين 10 و 99)</label>
+                    <input type="text" inputmode="numeric" id="player-age" maxlength="2" placeholder="18"
+                        oninput="validateAgeInputLive(this)"
+                        class="input-3d" style="text-align: center; font-family: monospace; font-size: 16px; letter-spacing: 2px;" />
+                    <p class="hint-text">
+                        <span style="color: #fbbf24;">ⓘ</span>
+                        يجب إدخال رقمين فقط (مثلاً: 15، 19، 24).
+                    </p>
+                </div>
+            </div>
+
+            <!-- STEP 3: Telegram Auto + Arabic-Only Real Name + Years Playing -->
+            <div id="step-3" class="step-pane hidden step-animate">
+                <div class="step-header">
+                    <span class="step-num-badge">3</span>
+                    <div>
+                        <h3 class="step-title">بياناتك وحساب التليجرام</h3>
+                        <p class="step-sub">حساب التليجرام والاسم الحقيقي باللغة العربية</p>
+                    </div>
+                </div>
+
+                <!-- Telegram Auto-Fill Box -->
+                <div class="tg-box">
+                    <div class="tg-box-head">
+                        <span style="font-size: 10px; font-weight: 800; color: #38bdf8;">✈️ حساب التليجرام</span>
+                        <span id="tg-source-badge" style="font-size: 9px; padding: 1px 6px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4);">
+                            تلقائي
+                        </span>
+                    </div>
+                    <div class="tg-grid">
+                        <div>
+                            <label class="tg-mini-label">اسم الحساب</label>
+                            <input type="text" id="tg-fullname" readonly placeholder="الاسم" class="tg-input" />
+                        </div>
+                        <div>
+                            <label class="tg-mini-label">اليوزر</label>
+                            <input type="text" id="tg-username" dir="ltr" readonly placeholder="@username" oninput="validateTelegramUsernameLive(this)" class="tg-input" style="color: #fcd34d; font-family: monospace; text-align: left;" />
+                        </div>
+                    </div>
+                    <p id="tg-browser-hint" class="hidden" style="margin-top: 4px; font-size: 9px; color: #fcd34d;">
+                        * تم الفتح خارج التليجرام، اكتب اسم حسابك ويوزرك أعلاه. اليوزر إنجليزي/أرقام/شرطة سفلية، 5 خانات على الأقل.
+                    </p>
+                </div>
+
+                <div class="field-group">
+                    <div>
+                        <label class="field-label">👤 اسمك الحقيقي (عربي فقط - ممنوع الإنجليزي)</label>
+                        <input type="text" id="real-name" placeholder="مثال: علي محمد"
+                            oninput="validateArabicNameLive(this)"
+                            class="input-3d" />
+                    </div>
+
+                    <div>
+                        <label class="field-label">🧱 كم سنة تلعب ماين كرافت؟</label>
+                        <select id="mc-years" class="input-3d" style="cursor: pointer;">
+                            <option value="">اختر المدة...</option>
+                            <option value="أقل من سنة">أقل من سنة</option>
+                            <option value="سنة واحدة">سنة واحدة</option>
+                            <option value="سنتان (2)">سنتان (2)</option>
+                            <option value="3 سنوات">3 سنوات</option>
+                            <option value="4 سنوات">4 سنوات</option>
+                            <option value="5 سنوات">5 سنوات</option>
+                            <option value="6 سنوات">6 سنوات</option>
+                            <option value="7 سنوات">7 سنوات</option>
+                            <option value="8 سنوات فأكثر">8 سنوات فأكثر</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <figure class="scene-photo"><img src="assets/castle-nether.jpg" alt="منطقة النذر في ماين كرافت" loading="lazy"><figcaption>استكشف عوالم السيرفر</figcaption></figure>
+
+            <!-- STEP 4: Strict Oaths & Religious Warning Note -->
+            <div id="step-4" class="step-pane hidden step-animate">
+                <div class="step-header">
+                    <span class="step-num-badge">4</span>
+                    <div>
+                        <h3 class="step-title">ميثاق الشرف والحلف الشرعي</h3>
+                        <p class="step-sub">اكتب الحلف بوضوح وصدق كامل (يُرفض الاختصار)</p>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <div>
+                        <label class="field-label">1️⃣ احلف ما تفعل إكس راي (X-Ray)</label>
+                        <input type="text" id="oath-xray" placeholder="والله العظيم ما أفعل إكس راي أبداً"
+                            oninput="hideError()" class="input-3d" />
+                    </div>
+
+                    <div>
+                        <label class="field-label">2️⃣ احلف ما تخرب</label>
+                        <input type="text" id="oath-grief" placeholder="والله العظيم ما أخرب في السيرفر"
+                            oninput="hideError()" class="input-3d" />
+                    </div>
+
+                    <div>
+                        <label class="field-label">3️⃣ احلف ما تسوي تدبيل أو سرقة</label>
+                        <input type="text" id="oath-dupe" placeholder="والله ما أسوي تدبيل أو أسرق أو أخرب"
+                            oninput="hideError()" class="input-3d" />
+                    </div>
+                </div>
+
+                <!-- Religious Warning Note at the Bottom of Step 4 -->
+                <div class="warning-note">
+                    <h4>⚠️ ملاحظة وتحذير شرعي مهم جداً:</h4>
+                    <p>
+                        احذر من الحلف الكاذب (اليمين الغموس) لأجل لعبة! فإن الحلف بالله كذباً من أكبر الكبائر التي تُغضب الله وتُدخل صاحبها النار في الآخرة، والله مطّلع على ما في قلبك. إن كنت تنوي الغش أو التخريب فلا تحلف كذباً.
+                    </p>
+                </div>
+            </div>
+
+            <!-- STEP 5: Application Reason & Country (Arab Countries First) -->
+            <div id="step-5" class="step-pane hidden step-animate">
+                <div class="step-header">
+                    <span class="step-num-badge">5</span>
+                    <div>
+                        <h3 class="step-title">سبب التقديم والبلد</h3>
+                        <p class="step-sub">أخبرنا عن سبب رغبتك بالانضمام وبلد إقامتك</p>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <div>
+                        <label class="field-label">📝 ما هو سبب تقديمك للسيرفر؟</label>
+                        <textarea id="apply-reason" placeholder="اكتب سبب رغبتك في الانضمام لسيرفر قبائل كرافت..."
+                            oninput="hideError()" class="input-3d"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="field-label">🌍 من أي بلد؟ (الدول العربية أولاً)</label>
+                        <select id="player-country" onchange="hideError()" class="input-3d" style="cursor: pointer;"></select>
+                    </div>
+                </div>
+            </div>
+
+            <figure class="scene-photo"><img src="assets/iraq-flag-lights.jpg" alt="العلم العراقي" loading="lazy"></figure>
+
+            <!-- STEP 6: How did you hear about the server? (App Icons & Logos) -->
+            <div id="step-6" class="step-pane hidden step-animate">
+                <div class="step-header">
+                    <span class="step-num-badge">6</span>
+                    <div>
+                        <h3 class="step-title">من أين عرفت السيرفر؟</h3>
+                        <p class="step-sub">اختر التطبيق أو الوسيلة التي عرفت منها قبائل كرافت</p>
+                    </div>
+                </div>
+
+                <div class="source-grid" id="source-grid">
+                    <!-- 1. Telegram -->
+                    <button type="button" onclick="selectSource('تليجرام', this)" class="source-btn">
+                        <span class="check-badge">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
+                        <div class="app-icon-box" style="background: linear-gradient(135deg, #37aee2 0%, #1e96c8 100%);">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="#ffffff">
+                                <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+                            </svg>
+                        </div>
+                        <span>تليجرام</span>
+                    </button>
+
+                    <!-- 2. TikTok -->
+                    <button type="button" onclick="selectSource('تيك توك', this)" class="source-btn">
+                        <span class="check-badge">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
+                        <div class="app-icon-box" style="background: linear-gradient(145deg, #111114 0%, #000000 100%); border: 1px solid rgba(255,255,255,0.16);">
+                            <svg width="21" height="21" viewBox="0 0 24 24">
+                                <path fill="#25F4EE" d="M15.6 2h-2.9v11.6c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5 1.1-2.5 2.5-2.5c.3 0 .5 0 .8.1V8.2c-.3 0-.5-.1-.8-.1-3 0-5.4 2.4-5.4 5.4s2.4 5.4 5.4 5.4 5.4-2.4 5.4-5.4V7.6c1.1.8 2.4 1.3 3.9 1.3V6c-2.2 0-3.9-1.8-3.9-4z"/>
+                                <path fill="#FE2C55" d="M16.6 2.8h-2.9v11.6c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5 1.1-2.5 2.5-2.5c.3 0 .5 0 .8.1V9c-.3 0-.5-.1-.8-.1-3 0-5.4 2.4-5.4 5.4s2.4 5.4 5.4 5.4 5.4-2.4 5.4-5.4V8.4c1.1.8 2.4 1.3 3.9 1.3V6.8c-2.2 0-3.9-1.8-3.9-4z"/>
+                                <path fill="#FFFFFF" d="M16.1 2.4h-2.9V14c0 1.4-1.1 2.5-2.5 2.5S8.2 15.4 8.2 14s1.1-2.5 2.5-2.5c.3 0 .5 0 .8.1V8.6c-.3 0-.5-.1-.8-.1-3 0-5.4 2.4-5.4 5.4s2.4 5.4 5.4 5.4 5.4-2.4 5.4-5.4V8c1.1.8 2.4 1.3 3.9 1.3V6.4c-2.2 0-3.9-1.8-3.9-4z"/>
+                            </svg>
+                        </div>
+                        <span>تيك توك</span>
+                    </button>
+
+                    <!-- 3. Instagram -->
+                    <button type="button" onclick="selectSource('إنستغرام', this)" class="source-btn">
+                        <span class="check-badge">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
+                        <div class="app-icon-box" style="background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);">
+                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2.5" y="2.5" width="19" height="19" rx="5" ry="5"></rect>
+                                <circle cx="12" cy="12" r="4.2"></circle>
+                                <circle cx="17.5" cy="6.5" r="1.2" fill="#ffffff" stroke="none"></circle>
+                            </svg>
+                        </div>
+                        <span>إنستغرام</span>
+                    </button>
+
+                    <!-- 4. Friend (صديق) -->
+                    <button type="button" onclick="selectSource('صديق', this)" class="source-btn">
+                        <span class="check-badge">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
+                        <div class="app-icon-box" style="background: linear-gradient(135deg, #10b981 0%, #047857 100%);">
+                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <span>صديق</span>
+                    </button>
+
+                    <!-- 5. Brother (أخو) -->
+                    <button type="button" onclick="selectSource('أخو', this)" class="source-btn">
+                        <span class="check-badge">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
+                        <div class="app-icon-box" style="background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);">
+                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                                <path d="M12 15l-2 2 2 2 2-2-2-2z" fill="#ffffff" stroke="none"></path>
+                            </svg>
+                        </div>
+                        <span>أخو</span>
+                    </button>
+
+                    <!-- 6. Other (أخرى) -->
+                    <button type="button" onclick="selectSource('أخرى', this)" class="source-btn">
+                        <span class="check-badge">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
+                        <div class="app-icon-box" style="background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #ef4444 100%);">
+                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#ffffff"></polygon>
+                            </svg>
+                        </div>
+                        <span>أخرى</span>
+                    </button>
+                </div>
+
+                <div id="other-source-box" class="hidden" style="margin-top: 8px;">
+                    <input type="text" id="other-source-text" placeholder="اذكر المصدر (اختياري)..." class="input-3d" style="font-size: 12px;" />
+                </div>
+            </div>
+
+            <!-- Validation Error Banner -->
+            <div id="error-box" class="error-banner hidden">
+                <span>⚠️</span>
+                <span id="error-text"></span>
+            </div>
+
+            <!-- Navigation Footer (ارجع + التالي / إرسال) -->
+            <div class="nav-footer">
+                <button type="button" id="prev-btn" onclick="prevStep()" class="btn-dark hidden" style="padding: 9px 14px; font-size: 12px;">
+                    <span>→</span>
+                    <span>ارجع</span>
+                </button>
+
+                <button type="button" id="next-btn" onclick="nextStep()" class="btn-crimson" style="margin-right: auto; padding: 10px 22px; font-size: 13px;">
+                    <span id="next-btn-text">التالي</span>
+                    <span id="next-btn-icon">←</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 3. REVIEW ANSWERS & EDIT BEFORE SENDING ==================== -->
+        <section id="review-section" class="hidden step-animate">
+            <div class="card-3d question-card">
+                <div class="card-top-glow"></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <div>
+                        <h3 class="step-title">مراجعة إجاباتك</h3>
+                        <p class="step-sub">يمكنك تعديل أي إجابة قبل الإرسال النهائي</p>
+                    </div>
+                    <span style="padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; font-size: 10px; font-weight: 800;">
+                        المراجعة
+                    </span>
+                </div>
+
+                <!-- Answers List with Individual Edit Button -->
+                <div id="summary-answers-grid" class="review-list"></div>
+
+                <!-- Confirm & Send Button -->
+                <div class="nav-footer">
+                    <button type="button" onclick="editSpecificStep(6)" class="btn-dark" style="padding: 9px 13px; font-size: 12px;">
+                        <span>→</span>
+                        <span>ارجع</span>
+                    </button>
+
+                    <button type="button" id="confirm-send-btn" onclick="confirmAndSendToBot()" class="btn-crimson" style="flex: 1; padding: 10px 14px; font-size: 12.5px;">
+                        <span>🚀 تأكيد وإرسال الطلب</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. FINAL SUCCESS SCREEN (APPLICANT VIEW ONLY) ==================== -->
+        <section id="success-section" class="hidden step-animate">
+            <div class="card-3d" style="padding: 18px 14px; text-align: center; border-color: rgba(16, 185, 129, 0.55); background: linear-gradient(180deg, rgba(6, 78, 59, 0.35), rgba(8, 7, 10, 0.95));">
+                <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.2); border: 1px solid #34d399; color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900;">
+                    ✓
+                </div>
+
+                <h3 style="font-size: 15px; font-weight: 900; color: #ffffff; margin-bottom: 6px;">تم إرسال ملف تقديمك بنجاح!</h3>
+                <p style="font-size: 11px; color: #d1d5db; line-height: 1.6; margin-bottom: 14px;">
+                    تم إرسال بيانات تقديمك إلى بوت الإدارة (<span dir="ltr" style="color: #38bdf8; font-weight: 800;">@MONT_SMP_BOT</span>). ستصلك نتيجة القبول أو الرفض من المشرفين في التليجرام قريباً.
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 7px;">
+                    <a href="https://t.me/MONT_SMP_BOT" target="_blank" rel="noopener noreferrer" style="width: 100%; padding: 9px 12px; border-radius: 10px; background: #0284c7; color: #ffffff; font-weight: 800; font-size: 12px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <span>✈️ فتح بوت التقديم (@MONT_SMP_BOT)</span>
+                    </a>
+
+                    <button type="button" onclick="downloadApplicationFile()" class="btn-dark w-full" style="padding: 8px 12px; font-size: 11px;">
+                        <span>📄 تنزيل نسخة من ملف التقديم (.txt)</span>
+                    </button>
+
+                    <button type="button" onclick="editSpecificStep(1)" style="background: transparent; border: none; color: #fcd34d; font-size: 11px; font-weight: 700; padding: 5px; cursor: pointer;">
+                        ✏️ تعديل الإجابات
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="margin-top: 8px; text-align: center; font-size: 10px; color: #6b7280;">
+            © 2026 سيرفر قبائل كرافت
+        </footer>
+    </div>
+
+    <!-- ==================== 100% SELF-CONTAINED JAVASCRIPT ==================== -->
+    <script>
+        let currentStep = 1;
+        const totalSteps = 6;
+        let selectedSource = '';
+        let tgUserId = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const flagVideo = document.querySelector('.flag-container video');
+            if (flagVideo) { flagVideo.muted = true; const playPromise = flagVideo.play(); if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {}); }
+        });
+
+        function startApplication() {
+            const welcome = document.getElementById('welcome-screen');
+            const mainApp = document.getElementById('main-app');
+            if (!welcome || !mainApp) {
+                console.error('تعذر العثور على شاشة البداية أو نموذج التقديم');
+                return;
+            }
+            welcome.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            mainApp.classList.add('step-animate');
+            try {
+                updateStepUI();
+            } catch (error) {
+                console.error('حدث خطأ أثناء تجهيز أسئلة التقديم:', error);
+                const firstStep = document.getElementById('form-card');
+                if (firstStep) firstStep.classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const stepTitles = [
+            "اسمك في ماين كرافت",
+            "العمر",
+            "بيانات التليجرام والاسم العربي",
+            "ميثاق الشرف والحلف الشرعي",
+            "سبب التقديم والبلد",
+            "مصدر معرفة السيرفر"
+        ];
+
+        // Arab Countries First (Iraq at top), then World Countries
+        const arabCountries = [
+            "🇮🇶 العراق", "🇸🇦 السعودية", "🇰🇼 الكويت", "🇦🇪 الإمارات", "🇶🇦 قطر",
+            "🇧🇭 البحرين", "🇴🇲 عُمان", "🇯🇴 الأردن", "🇸🇾 سوريا", "🇱🇧 لبنان",
+            "🇵🇸 فلسطين", "🇪🇬 مصر", "🇸🇩 السودان", "🇱🇾 ليبيا", "🇹🇳 تونس",
+            "🇩🇿 الجزائر", "🇲🇦 المغرب", "🇲🇷 موريتانيا", "🇾🇪 اليمن", "🇸🇴 الصومال",
+            "🇩🇯 جيبوتي", "🇰🇲 جزر القمر"
+        ];
+
+        const worldCountries = [
+            "🇹🇷 تركيا", "🇮🇷 إيران", "🇩🇪 ألمانيا", "🇸🇪 السويد", "🇬🇧 بريطانيا",
+            "🇺🇸 الولايات المتحدة", "🇨🇦 كندا", "🇫🇷 فرنسا", "🇳🇱 هولندا", "🇧🇪 بلجيكا",
+            "🇳🇴 النرويج", "🇩🇰 الدنمارك", "🇫🇮 فنلندا", "🇦🇹 النمسا", "🇨🇭 سويسرا",
+            "🇪🇸 إسبانيا", "🇮🇹 إيطاليا", "🇬🇷 اليونان", "🇷🇺 روسيا", "🇺🇦 أوكرانيا",
+            "🇵🇱 بولندا", "🇦🇺 أستراليا", "🇳🇿 نيوزيلندا", "🇯🇵 اليابان", "🇰🇷 كوريا الجنوبية",
+            "🇨🇳 الصين", "🇮🇳 الهند", "🇵🇰 باكستان", "🇦🇫 أفغانستان", "🇮🇩 إندونيسيا",
+            "🇲🇾 ماليزيا", "🇧🇷 البرازيل", "🇦🇷 الأرجنتين", "🇲🇽 المكسيك", "🇿🇦 جنوب أفريقيا",
+            "🇳🇬 نيجيريا", "🇪🇹 إثيوبيا", "🌍 دولة أخرى"
+        ];
+
+        // ==========================================
+        // 2. CROPPED SILK IRAQI FLAG FROM VIDEO (NO POLE, NO SPOTLIGHT, PURE SILK CLOTH)
+        // ==========================================
+        function initBackgroundSparks() {
+            const canvas = document.getElementById('bg-sparks');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const sparks = Array.from({ length: 30 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: 1 + Math.random() * 1.8,
+                vy: 0.3 + Math.random() * 0.65,
+                alpha: 0.25 + Math.random() * 0.5
+            }));
+
+            function loop() {
+                requestAnimationFrame(loop);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const s of sparks) {
+                    s.y -= s.vy;
+                    s.x += Math.sin(s.y * 0.02) * 0.3;
+                    if (s.y < -10) {
+                        s.y = canvas.height + 10;
+                        s.x = Math.random() * canvas.width;
+                    }
+                    ctx.fillStyle = `rgba(239, 68, 68, ${s.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            requestAnimationFrame(loop);
+        }
+
+        // ==========================================
+        // 3. TELEGRAM AUTO-DETECT & COUNTRIES LIST
+        // ==========================================
+        function initTelegramUser() {
+            const fullNameInput = document.getElementById('tg-fullname');
+            const usernameInput = document.getElementById('tg-username');
+            const badge = document.getElementById('tg-source-badge');
+            const browserHint = document.getElementById('tg-browser-hint');
+
+            try {
+                if (window.Telegram && window.Telegram.WebApp) {
+                    const tg = window.Telegram.WebApp;
+                    tg.ready();
+                    tg.expand();
+                    const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+                    if (user) {
+                        tgUserId = user.id;
+                        const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+                        fullNameInput.value = fullName || "مستخدم تليجرام";
+                        usernameInput.value = user.username ? `@${user.username}` : `ID: ${user.id}`;
+                        badge.textContent = "تم الجلب تلقائياً ✓";
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            // Fallback when opened in normal browser outside Telegram
+            fullNameInput.readOnly = false;
+            usernameInput.readOnly = false;
+            fullNameInput.placeholder = "اكتب اسم حسابك";
+            usernameInput.placeholder = "@username";
+            badge.textContent = "إدخال يدوي";
+            badge.style.background = "rgba(245, 158, 11, 0.2)";
+            badge.style.color = "#fcd34d";
+            badge.style.borderColor = "rgba(245, 158, 11, 0.4)";
+            browserHint.classList.remove('hidden');
+        }
+
+        function populateCountries() {
+            const select = document.getElementById('player-country');
+            if (!select) return;
+            select.innerHTML = '';
+
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = '-- اختر بلدك من القائمة --';
+            select.appendChild(defaultOpt);
+
+            const arabGroup = document.createElement('optgroup');
+            arabGroup.label = '═══ الدول العربية ═══';
+            arabCountries.forEach(country => {
+                const opt = document.createElement('option');
+                opt.value = country;
+                opt.textContent = country;
+                arabGroup.appendChild(opt);
+            });
+            select.appendChild(arabGroup);
+
+            const worldGroup = document.createElement('optgroup');
+            worldGroup.label = '═══ باقي دول العالم ═══';
+            worldCountries.forEach(country => {
+                const opt = document.createElement('option');
+                opt.value = country;
+                opt.textContent = country;
+                worldGroup.appendChild(opt);
+            });
+            select.appendChild(worldGroup);
+        }
+
+        // ==========================================
+        // 4. STRICT VALIDATION RULES
+        // ==========================================
+        function validateMcInputLive(input) {
+            const raw = input.value;
+            const cleaned = raw.replace(/[^a-zA-Z0-9_]/g, '');
+            if (raw !== cleaned) {
+                input.value = cleaned;
+                showError("تنبيه: اسم ماين كرافت يجب أن يكون بالإنجليزية والأرقام والشرطة (_) فقط!");
+            } else {
+                hideError();
+            }
+        }
+
+        function validateAgeInputLive(input) {
+            const raw = input.value;
+            const cleaned = raw.replace(/[^0-9]/g, '').slice(0, 2);
+            if (raw !== cleaned) {
+                input.value = cleaned;
+                showError("تنبيه: العمر يجب أن يتكون من رقمين فقط!");
+            } else {
+                hideError();
+            }
+        }
+
+        function validateArabicNameLive(input) {
+            const raw = input.value;
+            const cleaned = raw.replace(/[^\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC\s]/g, '');
+            if (raw !== cleaned) {
+                input.value = cleaned;
+                showError("ممنوع الإنجليزية أو الأرقام! يرجى كتابة اسمك الحقيقي باللغة العربية فقط.");
+            } else {
+                hideError();
+            }
+        }
+
+        function validateTelegramUsernameLive(input) {
+            const raw = input.value;
+            const cleaned = raw.replace(/[^@a-zA-Z0-9_]/g, '').replace(/(?!^)@/g, '');
+            if (raw !== cleaned) input.value = cleaned;
+            hideError();
+        }
+
+        function validateStrictOath(text, requiredKeywords, exampleText) {
+            const normalized = text.trim()
+                .replace(/[أإآ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/\s+/g, ' ');
+
+            const hasSwear = normalized.includes('والله') || normalized.includes('اقسم بالله');
+            if (!hasSwear) {
+                return `يجب أن تبدأ الحلف بـ "والله" بوضوح (مثال: "${exampleText}").`;
+            }
+
+            const words = normalized.split(' ');
+            if (words.length < 3 || normalized.length < 13) {
+                return `حلفك مختصر أو غير مقبول! لا يُقبل "والله" أو "والله ما اسوي" فقط. اكتب الجملة كاملة مثل: "${exampleText}"`;
+            }
+
+            const hasAction = requiredKeywords.some(kw => normalized.includes(kw));
+            if (!hasAction) {
+                return `يجب ذكر الفعل بوضوح في الحلف (مثال: "${exampleText}").`;
+            }
+
+            return null;
+        }
+
+        function validateCurrentStep() {
+            hideError();
+
+            if (currentStep === 1) {
+                const mc = document.getElementById('mc-username').value.trim();
+                if (!/^[a-zA-Z0-9_]{3,16}$/.test(mc)) {
+                    showError("أدخل اسم ماين كرافت صحيح بالإنجليزية فقط (من 3 إلى 16 حرفاً).");
+                    return false;
+                }
+            }
+
+            if (currentStep === 2) {
+                const age = document.getElementById('player-age').value.trim();
+                if (!/^[0-9]{2}$/.test(age) || parseInt(age, 10) < 10) {
+                    showError("أدخل عمرك الحقيقي المكون من رقمين فقط (بين 10 و 99).");
+                    return false;
+                }
+            }
+
+            if (currentStep === 3) {
+                const tgFull = document.getElementById('tg-fullname').value.trim();
+                const tgUser = document.getElementById('tg-username').value.trim();
+                const realName = document.getElementById('real-name').value.trim();
+                const years = document.getElementById('mc-years').value;
+
+                const cleanTgUser = tgUser.replace(/^@/, '');
+                if (tgFull.length < 2 || !/^[A-Za-z0-9_]{5,32}$/.test(cleanTgUser)) {
+                    showError("يوزر التليجرام لازم يكون إنجليزي وأرقام أو (_) وبحد أدنى 5 خانات، وتأكد من كتابة اسم حسابك.");
+                    return false;
+                }
+                if (!/^[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FC\s]{2,}$/.test(realName)) {
+                    showError("يرجى كتابة اسمك الحقيقي باللغة العربية فقط (ممنوع الإنجليزية والأرقام).");
+                    return false;
+                }
+                if (!years) {
+                    showError("يرجى اختيار كم سنة تلعب ماين كرافت.");
+                    return false;
+                }
+            }
+
+            if (currentStep === 4) {
+                const xray = document.getElementById('oath-xray').value;
+                const grief = document.getElementById('oath-grief').value;
+                const dupe = document.getElementById('oath-dupe').value;
+
+                const err1 = validateStrictOath(xray, ['اكس راي', 'اكسراي', 'xray', 'x-ray', 'اشعه'], 'والله العظيم ما أفعل إكس راي أبداً');
+                if (err1) { showError("حلف الإكس راي: " + err1); return false; }
+
+                const err2 = validateStrictOath(grief, ['اخرب', 'تخريب', 'خرب'], 'والله العظيم ما أخرب في السيرفر');
+                if (err2) { showError("حلف التخريب: " + err2); return false; }
+
+                const err3 = validateStrictOath(dupe, ['تدبيل', 'ادبل', 'دبل', 'اسرق', 'سرقه'], 'والله ما أسوي تدبيل أو أسرق أو أخرب');
+                if (err3) { showError("حلف التدبيل: " + err3); return false; }
+            }
+
+            if (currentStep === 5) {
+                const reason = document.getElementById('apply-reason').value.trim();
+                const country = document.getElementById('player-country').value;
+                if (reason.length < 5) {
+                    showError("يرجى كتابة سبب تقديمك للسيرفر بوضوح.");
+                    return false;
+                }
+                if (!country) {
+                    showError("يرجى اختيار بلدك من القائمة.");
+                    return false;
+                }
+            }
+
+            if (currentStep === 6) {
+                if (!selectedSource) {
+                    showError("يرجى اختيار من أين عرفت السيرفر.");
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function showError(msg) {
+            const box = document.getElementById('error-box');
+            document.getElementById('error-text').textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('error-box').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 5. STEP NAVIGATION & REVIEW PAGE
+        // ==========================================
+        function updateStepUI() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const stepEl = document.getElementById(`step-${i}`);
+                if (stepEl) {
+                    if (i === currentStep) {
+                        stepEl.classList.remove('hidden');
+                        stepEl.style.display = 'block';
+                    } else {
+                        stepEl.classList.add('hidden');
+                        stepEl.style.display = 'none';
+                    }
+                }
+                const prog = document.getElementById(`prog-${i}`);
+                if (prog) {
+                    if (i <= currentStep) {
+                        prog.classList.add('active');
+                    } else {
+                        prog.classList.remove('active');
+                    }
+                }
+            }
+
+            document.getElementById('current-step-num').textContent = currentStep;
+            document.getElementById('step-label-text').textContent = stepTitles[currentStep - 1];
+
+            const prevBtn = document.getElementById('prev-btn');
+            if (currentStep === 1) {
+                prevBtn.classList.add('hidden');
+            } else {
+                prevBtn.classList.remove('hidden');
+            }
+
+            const nextBtnText = document.getElementById('next-btn-text');
+            const nextBtnIcon = document.getElementById('next-btn-icon');
+            if (currentStep === totalSteps) {
+                nextBtnText.textContent = 'إرسال';
+                nextBtnIcon.textContent = '🚀';
+            } else {
+                nextBtnText.textContent = 'التالي';
+                nextBtnIcon.textContent = '←';
+            }
+        }
+
+        function nextStep() {
+            if (!validateCurrentStep()) return;
+
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStepUI();
+            } else {
+                showReviewPage();
+            }
+        }
+
+        function prevStep() {
+            hideError();
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepUI();
+            }
+        }
+
+        function selectSource(sourceName, btnElement) {
+            selectedSource = sourceName;
+            hideError();
+            document.querySelectorAll('.source-btn').forEach(el => el.classList.remove('selected'));
+            btnElement.classList.add('selected');
+
+            const otherBox = document.getElementById('other-source-box');
+            if (sourceName === 'أخرى') {
+                otherBox.classList.remove('hidden');
+            } else {
+                otherBox.classList.add('hidden');
+            }
+        }
+
+        function editSpecificStep(stepNum) {
+            document.getElementById('review-section').classList.add('hidden');
+            document.getElementById('success-section').classList.add('hidden');
+            document.getElementById('form-card').classList.remove('hidden');
+            document.getElementById('stepper-container').classList.remove('hidden');
+            currentStep = stepNum;
+            updateStepUI();
+        }
+
+        function getApplicationData() {
+            const otherTxt = document.getElementById('other-source-text').value.trim();
+            const finalSource = (selectedSource === 'أخرى' && otherTxt) ? `أخرى (${otherTxt})` : selectedSource;
+            let rawTgUser = document.getElementById('tg-username').value.trim();
+            if (rawTgUser && !rawTgUser.startsWith('@') && !rawTgUser.startsWith('ID:')) {
+                rawTgUser = '@' + rawTgUser;
+            }
+
+            return {
+                mcUsername: document.getElementById('mc-username').value.trim(),
+                age: document.getElementById('player-age').value.trim(),
+                tgFullName: document.getElementById('tg-fullname').value.trim(),
+                tgUsername: rawTgUser,
+                realName: document.getElementById('real-name').value.trim(),
+                mcYears: document.getElementById('mc-years').value,
+                oathXray: document.getElementById('oath-xray').value.trim(),
+                oathGrief: document.getElementById('oath-grief').value.trim(),
+                oathDupe: document.getElementById('oath-dupe').value.trim(),
+                reason: document.getElementById('apply-reason').value.trim(),
+                country: document.getElementById('player-country').value,
+                source: finalSource
+            };
+        }
+
+        function buildApplicationTextFile(data) {
+            return (
+`========================================
+   ملف تقديم سيرفر قبائل كرافت (Qabael Craft)
+========================================
+• اسم ماين كرافت: ${data.mcUsername}
+• العمر: ${data.age} سنة
+• الاسم الحقيقي: ${data.realName}
+• حساب التليجرام: ${data.tgFullName} (${data.tgUsername})
+• آيدي التليجرام: ${tgUserId || 'غير متوفر'}
+• خبرة ماين كرافت: ${data.mcYears}
+• البلد: ${data.country}
+• من أين عرف السيرفر: ${data.source}
+
+[ سبب التقديم ]
+${data.reason}
+
+[ ميثاق الحلف الشرعي ]
+1. الإكس راي: ${data.oathXray}
+2. عدم التخريب: ${data.oathGrief}
+3. عدم التدبيل: ${data.oathDupe}
+========================================`
+            );
+        }
+
+        function showReviewPage() {
+            const data = getApplicationData();
+
+            document.getElementById('form-card').classList.add('hidden');
+            document.getElementById('stepper-container').classList.add('hidden');
+            document.getElementById('review-section').classList.remove('hidden');
+
+            const summaryItems = [
+                { label: "اسم ماين كرافت", val: data.mcUsername, step: 1, mono: true },
+                { label: "العمر", val: `${data.age} سنة`, step: 2 },
+                { label: "حساب التليجرام", val: `${data.tgFullName} (${data.tgUsername})`, step: 3 },
+                { label: "الاسم الحقيقي والخبرة", val: `${data.realName} • ${data.mcYears}`, step: 3 },
+                { label: "حلف الإكس راي", val: data.oathXray, step: 4 },
+                { label: "حلف عدم التخريب", val: data.oathGrief, step: 4 },
+                { label: "حلف عدم التدبيل", val: data.oathDupe, step: 4 },
+                { label: "سبب التقديم", val: data.reason, step: 5 },
+                { label: "البلد", val: data.country, step: 5 },
+                { label: "من أين عرفت السيرفر", val: data.source, step: 6 }
+            ];
+
+            const grid = document.getElementById('summary-answers-grid');
+            grid.innerHTML = summaryItems.map(item => `
+                <div class="review-item">
+                    <div style="min-width: 0; flex: 1;">
+                        <span style="display: block; font-size: 9px; color: #9ca3af; font-weight: 700;">${item.label}</span>
+                        <span style="display: block; font-size: 11px; font-weight: 800; color: ${item.mono ? '#fbbf24' : '#ffffff'}; font-family: ${item.mono ? 'monospace' : 'inherit'}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.val)}</span>
+                    </div>
+                    <button type="button" onclick="editSpecificStep(${item.step})" class="edit-mini-btn">
+                        تعديل
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 6. SEND DATA TO @MONT_SMP_BOT
+        // ==========================================
+        async function confirmAndSendToBot() {
+            const btn = document.getElementById('confirm-send-btn');
+            const tg = window.Telegram && window.Telegram.WebApp;
+            if (!tg || !tg.initData) {
+                alert('افتح رابط التقديم من زر «تقديم قبائل كرافت» داخل بوت تيليجرام حتى يصل طلبك للإدارة.');
+                return;
+            }
+            btn.disabled = true;
+            btn.innerHTML = '<span class="btn-spinner"></span><span>جاري إرسال الطلب...</span>';
+            try {
+                const data = getApplicationData();
+                const payload = JSON.stringify(data);
+                if (payload.length > 10000) throw new Error('حجم الاستمارة أكبر من المسموح.');
+                tg.sendData(payload);
+                // Telegram closes the WebApp after sendData; do not report success via a public Bot API call.
+            } catch (error) {
+                console.error(error);
+                alert(error.message || 'تعذر إرسال الاستمارة. حاول مرة أخرى.');
+                btn.disabled = false;
+                btn.innerHTML = '<span>🚀 تأكيد وإرسال الطلب</span>';
+            }
+        }
+
+        function downloadApplicationFile() {
+            const data = getApplicationData();
+            const content = buildApplicationTextFile(data);
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `تقديم_${data.mcUsername || 'قبائل_كرافت'}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // Initialize immediately on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            // Bind the start button directly as well as the inline fallback.
+            const startButton = document.getElementById('start-app-btn');
+            if (startButton) {
+                startButton.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    startApplication();
+                });
+            }
+            try { initBackgroundSparks(); } catch (error) { console.error(error); }
+            try { initTelegramUser(); } catch (error) { console.error(error); }
+            try { populateCountries(); } catch (error) { console.error(error); }
+            try { updateStepUI(); } catch (error) { console.error(error); }
+        });
+    </script>
+
+<script>
+(function(){
+  function bindStart(){
+    var b=document.getElementById('start-app-btn');
+    if(!b || b.dataset.startBound==='1') return;
+    b.dataset.startBound='1';
+    b.addEventListener('click',function(){
+      var w=document.getElementById('welcome-screen'), m=document.getElementById('main-app');
+      if(w){w.classList.add('hidden');w.style.display='none';}
+      if(m){m.classList.remove('hidden');m.style.display='block';}
+      var c=document.getElementById('form-card'), s=document.getElementById('step-1');
+      if(c){c.classList.remove('hidden');c.style.display='block';}
+      if(s){s.classList.remove('hidden');s.style.display='block';}
+      try{if(typeof updateStepUI==='function')updateStepUI();}catch(e){console.error('Start form:',e);}
+      window.scrollTo(0,0);
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bindStart); else bindStart();
+})();
+</script>
+</body>
+</html>
